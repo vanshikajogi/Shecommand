@@ -36,6 +36,16 @@ dependencies:
   cupertino_icons: ^1.0.8
   provider: ^6.1.5+1
   intl: ^0.20.2
+  # Use flutter_map (Leaflet) with OpenStreetMap tiles instead of Google Maps
+  flutter_map: ^8.2.2
+  latlong2: ^0.9.0
+  permission_handler: ^11.3.0
+  geolocator: ^14.0.2
+  just_audio: ^0.10.5
+  firebase_core: ^4.2.0
+  firebase_auth: ^6.1.1
+  cloud_firestore: ^6.0.3
+  url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:
@@ -60,9 +70,8 @@ flutter:
   uses-material-design: true
 
   # To add assets to your application, add an assets section, like this:
-  # assets:
-  #   - images/a_dot_burr.jpeg
-  #   - images/a_dot_ham.jpeg
+  assets:
+    - assets/audio/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

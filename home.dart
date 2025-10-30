@@ -2,8 +2,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:shecom/screens/safety_zones_map.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const SheCommandApp());
 }
 
@@ -141,7 +143,7 @@ class AudioRecordingProvider extends ChangeNotifier {
   }
 }
 
-enum AppScreen { home, settings, emergencyContacts, savedAudio }
+enum AppScreen { home, settings, emergencyContacts, savedAudio, safetyZones }
 
 class AppNavigationProvider extends ChangeNotifier {
   AppScreen _currentPage = AppScreen.home;
@@ -158,7 +160,7 @@ class AppNavigationProvider extends ChangeNotifier {
   void goBack() {
     if (_currentPage == AppScreen.emergencyContacts || _currentPage == AppScreen.savedAudio) {
       _currentPage = AppScreen.settings;
-    } else if (_currentPage == AppScreen.settings) {
+    } else if (_currentPage == AppScreen.settings || _currentPage == AppScreen.safetyZones) {
       _currentPage = AppScreen.home;
     }
     notifyListeners();
@@ -177,6 +179,10 @@ class SheCommandApp extends StatelessWidget {
         useMaterial3: true,
         fontFamily: 'Roboto',
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF5A0CA4)),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF5A0CA4),
+          foregroundColor: Colors.white,
+        ),
       ),
       home: const PhoneMockScreen(),
     );
@@ -263,6 +269,11 @@ class _AppRouter extends StatelessWidget {
                 title: 'SAVED AUDIO',
                 onBack: () => context.read<AppNavigationProvider>().goBack(),
               ),
+            if (currentPage == AppScreen.safetyZones)
+              _CustomAppBar(
+                title: 'SAFETY ZONES',
+                onBack: () => context.read<AppNavigationProvider>().goBack(),
+              ),
             const SizedBox(height: 16),
             Expanded(
               child: Builder(
@@ -276,12 +287,14 @@ class _AppRouter extends StatelessWidget {
                       return const _EmergencyContactsScreen();
                     case AppScreen.savedAudio:
                       return const _SavedAudioScreen();
+                    case AppScreen.safetyZones:
+                      return const SafetyZonesMap();
                   }
                 },
               ),
             ),
             const SizedBox(height: 12),
-            if (currentPage != AppScreen.emergencyContacts && currentPage != AppScreen.savedAudio)
+            if (currentPage != AppScreen.emergencyContacts && currentPage != AppScreen.savedAudio && currentPage != AppScreen.safetyZones)
               const _BottomBar(),
           ],
         ),
@@ -427,9 +440,7 @@ class _HomeScreenContent extends StatelessWidget {
                       icon: Icons.warning_amber_rounded,
                       title: 'UNSAFE\nZONES',
                       onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('UNSAFE ZONES tapped')),
-                        );
+                        context.read<AppNavigationProvider>().goTo(AppScreen.safetyZones);
                       },
                     ),
                   ),
@@ -837,6 +848,8 @@ class _EmergencyContactsScreen extends StatelessWidget {
                       IconButton(
                         icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
                         onPressed: () async {
+                          final EmergencyContactsProvider provider = context.read<EmergencyContactsProvider>();
+                          final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
                           final bool? confirmDelete = await showDialog<bool>(
                             context: context,
                             builder: (BuildContext dialogContext) {
@@ -860,8 +873,8 @@ class _EmergencyContactsScreen extends StatelessWidget {
                             },
                           );
                           if (confirmDelete ?? false) {
-                            context.read<EmergencyContactsProvider>().removeContact(contact.id);
-                            ScaffoldMessenger.of(context).showSnackBar(
+                            provider.removeContact(contact.id);
+                            messenger.showSnackBar(
                               SnackBar(content: Text('${contact.name} deleted')),
                             );
                           }
@@ -942,6 +955,8 @@ class _SavedAudioScreen extends StatelessWidget {
                 IconButton(
                   icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
                   onPressed: () async {
+                    final AudioRecordingProvider provider = context.read<AudioRecordingProvider>();
+                    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
                     final bool? confirmDelete = await showDialog<bool>(
                       context: context,
                       builder: (BuildContext dialogContext) {
@@ -965,8 +980,8 @@ class _SavedAudioScreen extends StatelessWidget {
                       },
                     );
                     if (confirmDelete ?? false) {
-                      context.read<AudioRecordingProvider>().removeRecording(recording.id);
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      provider.removeRecording(recording.id);
+                      messenger.showSnackBar(
                         SnackBar(content: Text('"${recording.name}" deleted')),
                       );
                     }
